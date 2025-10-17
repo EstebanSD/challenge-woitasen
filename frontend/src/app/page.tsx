@@ -2,10 +2,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Order } from '@order/shared';
+import { Order, ORDER_ENUM, OrderType } from '@order/shared';
 import { deleteOrder, getOrders, updateOrder } from '@/lib/api';
 import { Pagination } from '@/components/common';
-import { Button, Card } from '@/components/ui';
+import {
+  Button,
+  Card,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui';
 import { FormCrateOrder, OrderTable } from '@/components/order';
 
 export default function Home() {
@@ -16,6 +24,7 @@ export default function Home() {
   });
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(5);
+  const [statusFilter, setStatusFilter] = useState<OrderType | 'all'>('all');
   const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(false);
   const [open, setOpen] = useState(false);
@@ -23,13 +32,16 @@ export default function Home() {
   const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await getOrders(page, limit);
-
+      const res = await getOrders(
+        page,
+        limit,
+        statusFilter !== 'all' ? statusFilter : undefined,
+      );
       setOrders(res);
     } finally {
       setLoading(false);
     }
-  }, [page, limit]);
+  }, [page, limit, statusFilter]);
 
   useEffect(() => {
     void fetchOrders();
@@ -52,6 +64,28 @@ export default function Home() {
       )}
 
       <Card className="p-4 shadow-md">
+        <div className="flex gap-2 mb-4">
+          <Select
+            value={statusFilter}
+            onValueChange={(val: string) => {
+              setStatusFilter(val as OrderType | 'all');
+              setPage(1);
+            }}
+          >
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All</SelectItem>
+              {ORDER_ENUM.map(status => (
+                <SelectItem key={status} value={status}>
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         {loading ? (
           <p className="text-center py-10">Loading...</p>
         ) : (
