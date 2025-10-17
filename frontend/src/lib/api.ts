@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 import { Order, OrderType } from '@order/shared';
 
-const BASE_URL = 'http://localhost:3001'; // TODO
+const BASE_URL = 'http://localhost:3001';
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
