@@ -27,7 +27,8 @@ export class OrdersService {
     const total = data.length;
     const start = (page - 1) * pageSize;
     const end = start + pageSize;
-    return { data: data.slice(start, end), total };
+    const totalPages = Math.ceil(total / pageSize);
+    return { data: data.slice(start, end), total: totalPages };
   }
 
   findOne(id: string): Order {
